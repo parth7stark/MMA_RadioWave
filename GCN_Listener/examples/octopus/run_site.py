@@ -36,7 +36,12 @@ print(f"[Site {client_agent.get_id()}] Waiting for ServerStarted event...", flus
 client_agent.logger.info(f"[Site {client_agent.get_id()}] Waiting for ServerStarted event...")
 
 # 1) Wait for ServerStarted event
-for msg in client_communicator.consumer:
+while True:
+    event = client_communicator.get_event()
+    topic = client_communicator.topic_name
+    # try:
+    data_str = event.metadata.decode("utf-8")  # decode to string
+    data = json.loads(data_str) 
     client_agent.logger.info(f"[Site {client_agent.get_id()}] msg: {msg}")
 
     data_str = msg.value.decode("utf-8")
@@ -76,9 +81,12 @@ if client_agent.client_agent_config.fitting_configs.use_approach=="2":
     preprocessed_local_data = interpret(local_data)
 
     # Listen for incoming proposed theta
-    for message in client_communicator.consumer:
-        data_str = msg.value.decode("utf-8")  # decode to string
-        data = json.loads(data_str)          # parse JSON to dict
+    while True:
+        event = client_communicator.get_event()
+        topic = client_communicator.topic_name
+        # try:
+        data_str = event.metadata.decode("utf-8")  # decode to string
+        data = json.loads(data_str) 
 
         Event_type = data["EventType"]
 
@@ -152,11 +160,14 @@ else:
     
     # Listen for AggregationDone Event and plot local graphs
 
-    for msg in client_communicator.consumer:
-        client_agent.logger.info(f"[Site {client_agent.get_id()}] msg: {msg}")
+    while True:
+        event = client_communicator.get_event()
+        topic = client_communicator.topic_name
+        # try:
+        data_str = event.metadata.decode("utf-8")  # decode to string
+        data = json.loads(data_str) 
 
-        data_str = msg.value.decode("utf-8")
-        data = json.loads(data_str)
+        client_agent.logger.info(f"[Site {client_agent.get_id()}] msg: {event}")
 
         Event_type = data["EventType"]
 

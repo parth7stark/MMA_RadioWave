@@ -35,7 +35,7 @@ client_agent_config = OmegaConf.load(args.config)
 client_agent = ClientAgent(client_agent_config=client_agent_config)
 
 # Create client-side communicator
-client_communicator = OctopusClientCommunicator(
+client_communicator = ClientCommunicator(
     client_agent,
     client_id = client_agent.get_id(),
     logger=client_agent.logger,
@@ -46,15 +46,16 @@ print(f"[Site {client_agent.get_id()}] Waiting for ServerStarted event...", flus
 client_agent.logger.info(f"[Site {client_agent.get_id()}] Waiting for ServerStarted event...")
 
 # 1) Wait for ServerStarted event
-for msg in client_communicator.consumer:
+while True:
 # server_started = False
 # while True:
 #     msg_pack = client_communicator.consumer.poll(timeout_ms=1000)
 #     for tp, messages in msg_pack.items():
 #         for msg in messages:
+    msg = client_communicator.get_event()
     client_agent.logger.info(f"[Site {client_agent.get_id()}] msg: {msg}")
 
-    data_str = msg.value.decode("utf-8")
+    data_str = msg.metadata.decode("utf-8")
     data = json.loads(data_str)
 
     Event_type = data["EventType"]
@@ -130,10 +131,11 @@ if client_agent.client_agent_config.fitting_configs.use_approach=="2":
     if not has_data:
         # client_agent.logger.info(f"[Site {client_agent.get_id()}] No data available — will wait for results.")
         client_agent.logger.info(f"[Site {client_agent.get_id()}] No data available — using 0.0 log-likelihood each time in aggregation")
-        for message in client_communicator.consumer:
-            topic = message.topic
+        while True:
+            event = client_communicator.get_event()
+            topic = client_communicator.topic_name
             # try:
-            data_str = message.value.decode("utf-8")  # decode to string
+            data_str = event.metadata.decode("utf-8")  # decode to string
             data = json.loads(data_str)          # parse JSON to dict
 
             # client_agent.logger.info(f"[Site {client_agent.get_id()}] msg: {data}")
@@ -167,10 +169,11 @@ if client_agent.client_agent_config.fitting_configs.use_approach=="2":
         #     msg_pack = client_communicator.consumer.poll(timeout_ms=1000)
         #     for tp, messages in msg_pack.items():
         #         for message in messages:
-        for message in client_communicator.consumer:
-            topic = message.topic
+        while True:
+            event = client_communicator.get_event()
+            topic = client_communicator.topic_name
             # try:
-            data_str = message.value.decode("utf-8")  # decode to string
+            data_str = event.metadata.decode("utf-8")  # decode to string
             data = json.loads(data_str)          # parse JSON to dict
 
             # client_agent.logger.info(f"[Site {client_agent.get_id()}] msg: {data}")
@@ -354,8 +357,12 @@ else:
     # while max_attempts is None or attempts < max_attempts:
     # Begin polling loop
     # while True:
-    for msg in client_communicator.consumer:
-
+    while True:
+        event = client_communicator.get_event()
+        topic = client_communicator.topic_name
+        # try:
+        data_str = event.metadata.decode("utf-8")  # decode to string
+        data = json.loads(data_str) 
         # # Poll messages every second
         # msg_pack = client_communicator.consumer.poll(timeout_ms=5000)
         # # Use poll() with timeout instead of iterator
@@ -365,8 +372,8 @@ else:
                           
         # client_agent.logger.info(f"[Site {client_agent.get_id()}] msg: {msg}")
 
-        data_str = msg.value.decode("utf-8")
-        data = json.loads(data_str)
+        # data_str = msg.value.decode("utf-8")
+        # data = json.loads(data_str)
 
         Event_type = data["EventType"]
         day_threshold_in_msg = data["day_threshold"]

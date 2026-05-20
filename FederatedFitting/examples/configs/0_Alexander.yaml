@@ -1,19 +1,25 @@
 client_id: '0'
 fitting_configs:
   logging_id: "FedFit_SiteAlexander"
-  logging_output_dirname: "/u/parthpatel7173/MMA_RadioWave/FederatedFitting/examples/output"
+  logging_output_dirname: "/app/radio_wave/FederatedFitting/results/logs"
   logging_output_filename: "pf_8sites_distributed_dayAll_apptainer"
 
-  dataset_path: "/u/parthpatel7173/MMA_RadioWave/FederatedFitting/examples/fitting_dataset/Alexander_Margutti_Hajela.csv"
+  dataset_path: "/app/radio_wave/FederatedFitting/examples/fitting_dataset/Alexander_Margutti_Hajela.csv"
   # Path to save local results
-  save_folder: "/u/parthpatel7173/MMA_RadioWave/FederatedFitting/examples/results/pf_8sites_distributed_dayAll_apptainer/Alexander/"
+  save_folder: "/app/radio_wave/FederatedFitting/results/pf_8sites_distributed_dayAll_apptainer/Alexander/"
   run_name: pf_8sites_distributed_dayAll_apptainer
   plot_names: GW170817_pf_8sites_distributed_dayAll_apptainer
   
 comm_configs:
-  octopus_configs:
+  stream_configs:
+      stream_type: "files"
       topic: 'MMA_RW_FedFit_Events_run14'
       group_id: 'mma-RW-FedFit-site0-run14'
+      producer:
+        root_path: "stream"
+      consumer:
+        root_path: "stream"
+
 
   proxystore_configs:
       enable_proxystore: True
@@ -24,4 +30,4 @@ comm_configs:
         
       connector_type: "FileConnector"
       connector_configs:
-        store_dir: "/u/parthpatel7173/MMA_RadioWave/FederatedFitting/proxystore"
+        store_dir: "/app/radio_wave/FederatedFitting/proxystore"
